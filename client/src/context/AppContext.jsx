@@ -9,8 +9,11 @@ const AppContext = createContext(null);
 export function AppProvider({ children }) {
   const [authState, setAuthState] = useState({
     loading: true,
-    lockEnabled: false,
-    authenticated: true,
+    configured: true,
+    lockEnabled: true,
+    authenticated: false,
+    hasUsername: true,
+    username: '',
     profileName: 'Personal Workspace',
   });
   const [settings, setSettings] = useState({
@@ -133,19 +136,30 @@ export function AppProvider({ children }) {
       .then((res) => {
         setAuthState({
           loading: false,
-          lockEnabled: Boolean(res.lockEnabled),
+          configured: Boolean(res.configured),
+          lockEnabled: res.lockEnabled !== false,
           authenticated: Boolean(res.authenticated),
+          hasUsername: res.hasUsername !== false,
+          username: res.username || '',
           profileName: res.profileName || 'Personal Workspace',
         });
       })
       .catch(() => {
         setAuthState({
           loading: false,
-          lockEnabled: false,
-          authenticated: true,
+          configured: true,
+          lockEnabled: true,
+          authenticated: false,
+          username: '',
           profileName: 'Personal Workspace',
         });
       });
+
+    const onUnauthorized = () => {
+      setAuthState((prev) => ({ ...prev, authenticated: false }));
+    };
+    window.addEventListener('suzaini:unauthorized', onUnauthorized);
+    return () => window.removeEventListener('suzaini:unauthorized', onUnauthorized);
   }, []);
 
   // Load workspace data once authenticated
@@ -270,17 +284,41 @@ export function AppProvider({ children }) {
     setTaskModalState({ open: false, task: null, initialValues: null });
   }, []);
 
-  const unlockWorkspace = useCallback(async (passcode) => {
-    const res = await api.authLogin(passcode);
+  const setupAccount = useCallback(async (payload) => {
+    const res = await api.authSetup(payload);
     setAuthToken(res.token);
-    setAuthState((prev) => ({ ...prev, authenticated: true }));
+    setAuthState({
+      loading: false,
+      configured: true,
+      lockEnabled: true,
+      authenticated: true,
+      username: res.username || payload.username,
+      profileName: res.profileName || payload.profileName || 'Personal Workspace',
+    });
     return res;
   }, []);
 
-  const lockNow = useCallback(() => {
+  const loginWorkspace = useCallback(async (payload) => {
+    const res = await api.authLogin(payload);
+    setAuthToken(res.token);
+    setAuthState((prev) => ({
+      ...prev,
+      configured: true,
+      lockEnabled: true,
+      authenticated: true,
+      username: res.username || prev.username,
+      profileName: res.profileName || prev.profileName,
+    }));
+    return res;
+  }, []);
+
+  const logoutWorkspace = useCallback(() => {
     setAuthToken('');
     setAuthState((prev) => ({ ...prev, authenticated: false }));
   }, []);
+
+  const unlockWorkspace = loginWorkspace;
+  const lockNow = logoutWorkspace;
 
   const toggleNotificationSound = useCallback(async () => {
     const current = settingsRef.current;
@@ -305,6 +343,9 @@ export function AppProvider({ children }) {
     () => ({
       authState,
       setAuthState,
+      setupAccount,
+      loginWorkspace,
+      logoutWorkspace,
       unlockWorkspace,
       lockNow,
       settings,
@@ -331,6 +372,9 @@ export function AppProvider({ children }) {
     }),
     [
       authState,
+      setupAccount,
+      loginWorkspace,
+      logoutWorkspace,
       unlockWorkspace,
       lockNow,
       settings,

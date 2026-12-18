@@ -60,7 +60,9 @@ const settingsSchema = new mongoose.Schema(
       default: '12h',
     },
     security: {
-      lockEnabled: { type: Boolean, default: false },
+      isConfigured: { type: Boolean, default: false },
+      lockEnabled: { type: Boolean, default: true },
+      username: { type: String, default: '', trim: true, maxlength: 80 },
       passcodeHash: { type: String, default: '' },
     },
     vapidKeys: {

@@ -17,6 +17,7 @@ import {
   FileText,
   Check,
   X,
+  LogOut,
 } from 'lucide-react';
 import { api, setAuthToken } from '../services/api';
 import { useApp } from '../context/AppContext';
@@ -40,6 +41,7 @@ export default function SettingsPage() {
     pushToast,
     authState,
     setAuthState,
+    logoutWorkspace,
   } = useApp();
 
   const [form, setForm] = useState(settings);
@@ -52,9 +54,14 @@ export default function SettingsPage() {
   const [editingCatData, setEditingCatData] = useState({ name: '', description: '', color: '#8499EB' });
   const [deleteCatTarget, setDeleteCatTarget] = useState(null);
 
-  // Personal JWT Lock state
-  const [passcodeInput, setPasscodeInput] = useState('');
-  const [lockBusy, setLockBusy] = useState(false);
+  // Personal Login Credentials state
+  const [credForm, setCredForm] = useState({
+    currentPassword: '',
+    newUsername: authState.username || '',
+    newPassword: '',
+    confirmNewPassword: '',
+  });
+  const [credBusy, setCredBusy] = useState(false);
 
   // Import state
   const [importPayload, setImportPayload] = useState(null);
@@ -65,6 +72,12 @@ export default function SettingsPage() {
   useEffect(() => {
     setForm(settings);
   }, [settings]);
+
+  useEffect(() => {
+    if (authState.username) {
+      setCredForm((prev) => ({ ...prev, newUsername: authState.username }));
+    }
+  }, [authState.username]);
 
   const handleSaveSettings = async (e) => {
     e.preventDefault();
@@ -135,29 +148,33 @@ export default function SettingsPage() {
     }
   };
 
-  const handleToggleLock = async (e) => {
+  const handleUpdateCredentials = async (e) => {
     e.preventDefault();
-    if (!passcodeInput.trim()) return;
-    setLockBusy(true);
+    if (!credForm.currentPassword.trim()) return;
+    if (credForm.newPassword && credForm.newPassword !== credForm.confirmNewPassword) {
+      pushToast({ title: 'Password Mismatch', message: 'New password and confirmation do not match.' });
+      return;
+    }
+    setCredBusy(true);
     try {
-      if (!authState.lockEnabled) {
-        const res = await api.authEnable(passcodeInput.trim());
-        setAuthToken(res.token);
-        setAuthState((prev) => ({ ...prev, lockEnabled: true, authenticated: true }));
-        setSettings((prev) => ({ ...prev, security: { lockEnabled: true } }));
-        pushToast({ title: 'Workspace Lock Enabled', message: 'JWT passcode protection is now active.' });
-      } else {
-        await api.authDisable(passcodeInput.trim());
-        setAuthToken('');
-        setAuthState((prev) => ({ ...prev, lockEnabled: false, authenticated: true }));
-        setSettings((prev) => ({ ...prev, security: { lockEnabled: false } }));
-        pushToast({ title: 'Workspace Lock Disabled', message: 'Passcode protection turned off.' });
-      }
-      setPasscodeInput('');
+      const res = await api.authChangeCredentials({
+        currentPassword: credForm.currentPassword.trim(),
+        newUsername: credForm.newUsername.trim() || undefined,
+        newPassword: credForm.newPassword.trim() || undefined,
+      });
+      if (res.token) setAuthToken(res.token);
+      setAuthState((prev) => ({ ...prev, username: res.username || prev.username }));
+      setCredForm((prev) => ({
+        ...prev,
+        currentPassword: '',
+        newPassword: '',
+        confirmNewPassword: '',
+      }));
+      pushToast({ title: 'Login Credentials Updated', message: 'Your username/password has been saved.' });
     } catch (err) {
       pushToast({ title: 'Security Error', message: err.message });
     } finally {
-      setLockBusy(false);
+      setCredBusy(false);
     }
   };
 
@@ -675,48 +692,74 @@ export default function SettingsPage() {
           </div>
         </section>
 
-        {/* Optional Personal JWT Lock */}
+        {/* Personal Login & Account Security */}
         <section className="card">
-          <div className="card-header">
+          <div className="card-header" style={{ flexWrap: 'wrap' }}>
             <div>
               <h2 className="card-title">
-                <Shield size={16} color="#A18BEE" /> Personal Passcode Lock (JWT)
+                <Shield size={16} color="#A18BEE" /> Login & Account Security (JWT)
               </h2>
               <p className="card-subtitle">
-                Status:{' '}
-                <strong style={{ color: authState.lockEnabled ? '#6EE7B7' : 'var(--silver-grey)' }}>
-                  {authState.lockEnabled ? 'Enabled (JWT Protected)' : 'Disabled (Open Local Access)'}
+                Signed in as{' '}
+                <strong style={{ color: '#6EE7B7' }}>
+                  {authState.username || 'Personal Owner'}
                 </strong>
               </p>
             </div>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={logoutWorkspace}>
+              <LogOut size={14} /> Sign Out
+            </button>
           </div>
 
-          <form onSubmit={handleToggleLock} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <form onSubmit={handleUpdateCredentials} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div className="form-field">
-              <label className="form-label">
-                {authState.lockEnabled ? 'Enter current passcode to disable lock' : 'Set a personal passcode (min 4 characters)'}
-              </label>
+              <label className="form-label">Username or Email</label>
+              <input
+                type="text"
+                className="input"
+                placeholder="Update username or email"
+                value={credForm.newUsername}
+                onChange={(e) => setCredForm((p) => ({ ...p, newUsername: e.target.value }))}
+                minLength={3}
+              />
+            </div>
+            <div className="form-field">
+              <label className="form-label">Current Password *</label>
               <input
                 type="password"
                 className="input"
-                placeholder={authState.lockEnabled ? 'Current passcode' : 'Create personal passcode'}
-                value={passcodeInput}
-                onChange={(e) => setPasscodeInput(e.target.value)}
-                minLength={4}
+                placeholder="Enter current password to confirm changes"
+                value={credForm.currentPassword}
+                onChange={(e) => setCredForm((p) => ({ ...p, currentPassword: e.target.value }))}
                 required
               />
             </div>
+            <div className="form-grid">
+              <div className="form-field">
+                <label className="form-label">New Password (optional)</label>
+                <input
+                  type="password"
+                  className="input"
+                  placeholder="Min 6 characters"
+                  value={credForm.newPassword}
+                  onChange={(e) => setCredForm((p) => ({ ...p, newPassword: e.target.value }))}
+                  minLength={6}
+                />
+              </div>
+              <div className="form-field">
+                <label className="form-label">Confirm New Password</label>
+                <input
+                  type="password"
+                  className="input"
+                  placeholder="Re-enter new password"
+                  value={credForm.confirmNewPassword}
+                  onChange={(e) => setCredForm((p) => ({ ...p, confirmNewPassword: e.target.value }))}
+                />
+              </div>
+            </div>
             <div>
-              <button
-                type="submit"
-                className={`btn ${authState.lockEnabled ? 'btn-danger' : 'btn-primary'}`}
-                disabled={lockBusy}
-              >
-                {lockBusy
-                  ? 'Updating...'
-                  : authState.lockEnabled
-                    ? 'Disable Passcode Lock'
-                    : 'Enable Passcode Lock'}
+              <button type="submit" className="btn btn-primary" disabled={credBusy}>
+                {credBusy ? 'Updating...' : 'Update Login Credentials'}
               </button>
             </div>
           </form>

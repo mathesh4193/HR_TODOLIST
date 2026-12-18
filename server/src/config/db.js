@@ -1,6 +1,11 @@
 const mongoose = require('mongoose');
+const bcrypt = require('bcryptjs');
 const Category = require('../models/Category');
 const Settings = require('../models/Settings');
+
+const DEFAULT_OWNER_EMAIL = 'suzaini@whitelable.org.in';
+const DEFAULT_OWNER_PASSWORD_HASH =
+  '$2a$10$QzB1ZkhK7hPNfiSKaEqgCeJRG//wfJolDRFJrWcm.qXmYb9Uw5jyu';
 
 const DEFAULT_CATEGORIES = [
   { name: 'Personal', description: 'Personal errands, health, and daily life tasks', color: '#8499EB', isDefault: true },
@@ -22,11 +27,27 @@ async function seedDefaults() {
     );
   }
 
-  await Settings.updateOne(
-    { key: 'personal_workspace' },
-    { $setOnInsert: { key: 'personal_workspace' } },
-    { upsert: true }
-  );
+  let settings = await Settings.findOne({ key: 'personal_workspace' });
+  if (!settings) {
+    settings = await Settings.create({ key: 'personal_workspace' });
+  }
+
+  // Auto-seed the personal owner login if no credentials exist yet (never overwrites custom changes)
+  if (!settings.security?.passcodeHash) {
+    const ownerEmail = (process.env.OWNER_EMAIL || DEFAULT_OWNER_EMAIL).trim();
+    const ownerHash = process.env.OWNER_PASSWORD
+      ? await bcrypt.hash(String(process.env.OWNER_PASSWORD).trim(), 10)
+      : DEFAULT_OWNER_PASSWORD_HASH;
+
+    settings.security = {
+      isConfigured: true,
+      lockEnabled: true,
+      username: ownerEmail,
+      passcodeHash: ownerHash,
+    };
+    await settings.save();
+    console.log(`[Auth] Personal owner login initialized for ${ownerEmail}`);
+  }
 }
 
 async function connectDB() {

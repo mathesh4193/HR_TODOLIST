@@ -6,7 +6,11 @@ const JWT_SECRET = process.env.JWT_SECRET || 'suzaini-local-dev-secret-change-in
 async function optionalAuthLock(req, res, next) {
   try {
     const settings = await Settings.findOne({ key: 'personal_workspace' }).select('security').lean();
-    if (!settings || !settings.security || !settings.security.lockEnabled) {
+
+    const hasCredentials = Boolean(settings?.security?.isConfigured || settings?.security?.passcodeHash);
+
+    // Only allow open access if credentials were set up and the owner explicitly disabled login
+    if (hasCredentials && settings.security.lockEnabled === false) {
       return next();
     }
 
@@ -15,8 +19,8 @@ async function optionalAuthLock(req, res, next) {
 
     if (!token) {
       return res.status(401).json({
-        error: 'Workspace is locked. Please unlock with your passcode.',
-        code: 'LOCKED',
+        error: 'Authentication required. Please sign in to continue.',
+        code: 'AUTH_REQUIRED',
       });
     }
 
@@ -26,7 +30,7 @@ async function optionalAuthLock(req, res, next) {
       return next();
     } catch {
       return res.status(401).json({
-        error: 'Session expired or invalid token. Please unlock again.',
+        error: 'Session expired or invalid token. Please sign in again.',
         code: 'INVALID_TOKEN',
       });
     }
@@ -35,8 +39,12 @@ async function optionalAuthLock(req, res, next) {
   }
 }
 
-function signPersonalToken() {
-  return jwt.sign({ scope: 'personal_owner' }, JWT_SECRET, { expiresIn: '7d' });
+function signPersonalToken(username = 'owner', rememberMe = true) {
+  return jwt.sign(
+    { scope: 'personal_owner', username },
+    JWT_SECRET,
+    { expiresIn: rememberMe ? '30d' : '24h' }
+  );
 }
 
 module.exports = { optionalAuthLock, signPersonalToken, JWT_SECRET };

@@ -14,7 +14,9 @@ function sanitizeSettings(doc) {
     dateFormat: obj.dateFormat,
     timeFormat: obj.timeFormat,
     security: {
-      lockEnabled: Boolean(obj.security?.lockEnabled),
+      isConfigured: Boolean(obj.security?.isConfigured || obj.security?.passcodeHash),
+      lockEnabled: obj.security?.lockEnabled !== false,
+      username: obj.security?.username || '',
     },
     pushSubscriptionCount: (obj.pushSubscriptions || []).length,
     updatedAt: obj.updatedAt,

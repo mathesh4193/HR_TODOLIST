@@ -41,6 +41,10 @@ async function request(path, options = {}) {
     const err = new Error(payload.error || 'Request failed');
     err.status = response.status;
     err.code = payload.code;
+    if (response.status === 401 && !path.startsWith('/api/auth/')) {
+      setAuthToken('');
+      window.dispatchEvent(new CustomEvent('suzaini:unauthorized'));
+    }
     throw err;
   }
 
@@ -55,7 +59,14 @@ export const api = {
   // Health & Auth
   health: () => request('/api/health'),
   authStatus: () => request('/api/auth/status'),
-  authLogin: (passcode) => request('/api/auth/login', { method: 'POST', body: { passcode } }),
+  authSetup: (payload) => request('/api/auth/setup', { method: 'POST', body: payload }),
+  authLogin: (payload) =>
+    request('/api/auth/login', {
+      method: 'POST',
+      body: typeof payload === 'string' ? { passcode: payload } : payload,
+    }),
+  authChangeCredentials: (payload) =>
+    request('/api/auth/credentials', { method: 'PUT', body: payload }),
   authEnable: (passcode) => request('/api/auth/enable', { method: 'POST', body: { passcode } }),
   authDisable: (passcode) => request('/api/auth/disable', { method: 'POST', body: { passcode } }),
 

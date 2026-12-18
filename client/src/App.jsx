@@ -2,7 +2,7 @@ import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppProvider, useApp } from './context/AppContext';
 import AppLayout from './components/AppLayout';
-import LockScreen from './components/LockScreen';
+import LoginPage from './pages/LoginPage';
 
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const TasksPage = lazy(() => import('./pages/TasksPage'));
@@ -32,8 +32,8 @@ function AuthenticatedApp() {
     );
   }
 
-  if (authState.lockEnabled && !authState.authenticated) {
-    return <LockScreen />;
+  if (!authState.authenticated && authState.lockEnabled) {
+    return <LoginPage />;
   }
 
   return (

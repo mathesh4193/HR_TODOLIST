@@ -20,7 +20,7 @@ import {
   Menu,
   X,
   Compass,
-  Lock,
+  LogOut,
 } from 'lucide-react';
 import { api } from '../services/api';
 import { useApp } from '../context/AppContext';
@@ -37,7 +37,7 @@ export default function AppLayout({ children }) {
     toasts,
     dismissToast,
     authState,
-    lockNow,
+    logoutWorkspace,
   } = useApp();
 
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -191,11 +191,21 @@ export default function AppLayout({ children }) {
           ))}
         </nav>
 
-        <div className="sidebar-footer">
+        <div className="sidebar-footer" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div className="connection-pill">
             <span className={`status-dot ${socketConnected ? '' : 'offline'}`} />
             <span>{socketConnected ? 'Real-time Sync Active' : 'Reconnecting...'}</span>
           </div>
+          {authState.lockEnabled && (
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              style={{ width: '100%', justifyContent: 'center' }}
+              onClick={logoutWorkspace}
+            >
+              <LogOut size={14} /> Sign Out
+            </button>
+          )}
         </div>
       </aside>
 
@@ -298,11 +308,11 @@ export default function AppLayout({ children }) {
               <button
                 type="button"
                 className="icon-btn"
-                title="Lock Workspace"
-                aria-label="Lock Workspace"
-                onClick={lockNow}
+                title="Sign Out"
+                aria-label="Sign Out"
+                onClick={logoutWorkspace}
               >
-                <Lock size={16} />
+                <LogOut size={16} />
               </button>
             )}
 

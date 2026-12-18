@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { api, setAuthToken } from '../services/api';
 import { getSocket } from '../services/socket';
-import { playNotificationSound } from '../services/sound';
+import { initMobileAudioUnlock, playNotificationSound } from '../services/sound';
 import { registerServiceWorker, showBrowserNotification } from '../services/push';
 
 const AppContext = createContext(null);
@@ -124,8 +124,9 @@ export function AppProvider({ children }) {
     root.dataset.reducedMotion = String(Boolean(settings.appearance?.reducedMotion));
   }, [settings.appearance]);
 
-  // Check authentication status on startup & register SW
+  // Check authentication status on startup, register SW & unlock mobile audio on first tap
   useEffect(() => {
+    initMobileAudioUnlock();
     registerServiceWorker();
     api
       .authStatus()
@@ -178,7 +179,7 @@ export function AppProvider({ children }) {
 
       const s = settingsRef.current;
       if (s?.notifications?.soundEnabled !== false) {
-        playNotificationSound();
+        playNotificationSound(notification.type);
       }
 
       pushToast({
@@ -189,11 +190,18 @@ export function AppProvider({ children }) {
         taskId: notification.taskId,
       });
 
-      if (document.hidden && s?.notifications?.browserPushEnabled !== false) {
+      const isMobile = typeof window !== 'undefined' && window.innerWidth <= 768;
+      const isUrgent =
+        notification.type === 'reminder_due' ||
+        notification.type === 'deadline_approaching' ||
+        notification.type === 'task_overdue';
+
+      if (s?.notifications?.browserPushEnabled !== false && (document.hidden || (isMobile && isUrgent))) {
         showBrowserNotification(
           notification.title,
           notification.message,
-          notification.taskId ? `/tasks/${notification.taskId}` : '/notifications'
+          notification.taskId ? `/tasks/${notification.taskId}` : '/notifications',
+          notification.type
         );
       }
     };
@@ -274,6 +282,25 @@ export function AppProvider({ children }) {
     setAuthState((prev) => ({ ...prev, authenticated: false }));
   }, []);
 
+  const toggleNotificationSound = useCallback(async () => {
+    const current = settingsRef.current;
+    const nextEnabled = !(current?.notifications?.soundEnabled !== false);
+    const updatedNotifications = {
+      ...current.notifications,
+      soundEnabled: nextEnabled,
+    };
+    setSettings((prev) => ({ ...prev, notifications: updatedNotifications }));
+    if (nextEnabled) {
+      playNotificationSound('system');
+    }
+    try {
+      const res = await api.updateSettings({ notifications: updatedNotifications });
+      if (res?.settings) setSettings(res.settings);
+    } catch {
+      // Keep local toggle responsive even on brief network hiccup
+    }
+  }, []);
+
   const value = useMemo(
     () => ({
       authState,
@@ -283,6 +310,7 @@ export function AppProvider({ children }) {
       settings,
       setSettings,
       refreshSettings,
+      toggleNotificationSound,
       categories,
       refreshCategories,
       taskCounts,
@@ -307,6 +335,7 @@ export function AppProvider({ children }) {
       lockNow,
       settings,
       refreshSettings,
+      toggleNotificationSound,
       categories,
       refreshCategories,
       taskCounts,

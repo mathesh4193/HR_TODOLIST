@@ -93,11 +93,6 @@ const taskSchema = new mongoose.Schema(
       type: [reminderSchema],
       default: [],
     },
-    estimatedDuration: {
-      type: Number, // in minutes
-      min: 0,
-      default: 0,
-    },
     notes: {
       type: String,
       default: '',

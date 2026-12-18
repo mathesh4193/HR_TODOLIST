@@ -63,7 +63,6 @@ router.get('/export/csv', async (_req, res, next) => {
       'Overdue',
       'Start Date',
       'Due Date',
-      'Estimated Duration (min)',
       'Notes',
       'Created At',
       'Completed At',
@@ -79,7 +78,6 @@ router.get('/export/csv', async (_req, res, next) => {
       computeIsOverdue(t) ? 'Yes' : 'No',
       t.startDate ? dayjs(t.startDate).format('YYYY-MM-DD') : '',
       t.dueDate ? dayjs(t.dueDate).format('YYYY-MM-DD') : '',
-      t.estimatedDuration || 0,
       t.notes || '',
       t.createdAt ? dayjs(t.createdAt).toISOString() : '',
       t.completedAt ? dayjs(t.completedAt).toISOString() : '',
@@ -177,7 +175,6 @@ router.post('/import', async (req, res, next) => {
         status: validStatuses.has(item.status) ? item.status : 'Pending',
         startDate: item.startDate ? new Date(item.startDate) : null,
         dueDate: item.dueDate ? new Date(item.dueDate) : null,
-        estimatedDuration: Math.max(0, Number(item.estimatedDuration) || 0),
         notes: String(item.notes || '').slice(0, 10000),
         completedAt: item.status === 'Completed'
           ? (item.completedAt ? new Date(item.completedAt) : new Date())

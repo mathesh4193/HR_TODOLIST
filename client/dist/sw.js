@@ -27,6 +27,8 @@ self.addEventListener('push', (event) => {
     self.registration.showNotification(data.title, {
       body: data.body,
       tag: data.tag || 'suzaini-push',
+      silent: false,
+      vibrate: [180, 80, 180],
       renotify: true,
       requireInteraction: data.type === 'reminder_due' || data.type === 'task_overdue',
       data: { url: data.url || '/notifications' },

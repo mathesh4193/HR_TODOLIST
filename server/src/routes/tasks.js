@@ -504,7 +504,6 @@ router.post('/', async (req, res, next) => {
       startDate,
       dueDate,
       reminders = [],
-      estimatedDuration = 0,
       notes = '',
     } = req.body;
 
@@ -525,7 +524,6 @@ router.post('/', async (req, res, next) => {
       startDate: parsedStartDate,
       dueDate: parsedDueDate,
       reminders: normalizedReminders,
-      estimatedDuration: Math.max(0, Number(estimatedDuration) || 0),
       notes: String(notes || ''),
       completedAt: status === 'Completed' ? new Date() : null,
     });
@@ -575,7 +573,6 @@ router.put('/:id', async (req, res, next) => {
       startDate,
       dueDate,
       reminders,
-      estimatedDuration,
       notes,
     } = req.body;
 
@@ -588,9 +585,6 @@ router.put('/:id', async (req, res, next) => {
     if (description !== undefined) existing.description = String(description || '').trim();
     if (category !== undefined) existing.category = String(category || 'Personal').trim();
     if (priority !== undefined) existing.priority = priority;
-    if (estimatedDuration !== undefined) {
-      existing.estimatedDuration = Math.max(0, Number(estimatedDuration) || 0);
-    }
     if (notes !== undefined) existing.notes = String(notes || '');
 
     if (startDate !== undefined) {

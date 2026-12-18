@@ -33,7 +33,6 @@ export default function TaskForm({
         status: task.status || 'Pending',
         startDate: toDateInputValue(task.startDate),
         dueDate: toDateInputValue(task.dueDate),
-        estimatedDuration: task.estimatedDuration || '',
         notes: task.notes || '',
         reminders: (task.reminders || []).map((r) => ({
           _id: r._id,
@@ -68,7 +67,6 @@ export default function TaskForm({
       status: initialValues?.status || 'Pending',
       startDate: initialValues?.startDate || '',
       dueDate: initialValues?.dueDate || '',
-      estimatedDuration: initialValues?.estimatedDuration || '',
       notes: initialValues?.notes || '',
       reminders: defaultRem,
     };
@@ -138,7 +136,6 @@ export default function TaskForm({
       status: form.status,
       startDate: form.startDate || null,
       dueDate: form.dueDate || null,
-      estimatedDuration: form.estimatedDuration ? Number(form.estimatedDuration) : 0,
       notes: form.notes,
       reminders: form.reminders.map((r) => ({
         _id: r._id,
@@ -206,75 +203,64 @@ export default function TaskForm({
         />
       </div>
 
-      <div className="form-field">
-        <label className="form-label" htmlFor="task-category">
-          Category
-        </label>
-        <select
-          id="task-category"
-          className="select"
-          value={form.category}
-          onChange={(e) => updateField('category', e.target.value)}
-        >
-          {(categories.length > 0
-            ? categories
-            : [{ name: 'Personal' }, { name: 'Development' }, { name: 'Client Work' }, { name: 'Other' }]
-          ).map((c) => (
-            <option key={c.name} value={c.name}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-      </div>
+      <div
+        className="form-field full"
+        style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 14 }}
+      >
+        <div className="form-field">
+          <label className="form-label" htmlFor="task-category">
+            Category
+          </label>
+          <select
+            id="task-category"
+            className="select"
+            value={form.category}
+            onChange={(e) => updateField('category', e.target.value)}
+          >
+            {(categories.length > 0
+              ? categories
+              : [{ name: 'Personal' }, { name: 'Development' }, { name: 'Client Work' }, { name: 'Other' }]
+            ).map((c) => (
+              <option key={c.name} value={c.name}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </div>
 
-      <div className="form-field">
-        <label className="form-label" htmlFor="task-priority">
-          Priority
-        </label>
-        <select
-          id="task-priority"
-          className="select"
-          value={form.priority}
-          onChange={(e) => updateField('priority', e.target.value)}
-        >
-          <option value="Low">Low</option>
-          <option value="Medium">Medium</option>
-          <option value="High">High</option>
-          <option value="Urgent">Urgent</option>
-        </select>
-      </div>
+        <div className="form-field">
+          <label className="form-label" htmlFor="task-priority">
+            Priority
+          </label>
+          <select
+            id="task-priority"
+            className="select"
+            value={form.priority}
+            onChange={(e) => updateField('priority', e.target.value)}
+          >
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+            <option value="Urgent">Urgent</option>
+          </select>
+        </div>
 
-      <div className="form-field">
-        <label className="form-label" htmlFor="task-status">
-          Status
-        </label>
-        <select
-          id="task-status"
-          className="select"
-          value={form.status}
-          onChange={(e) => updateField('status', e.target.value)}
-        >
-          <option value="Pending">Pending</option>
-          <option value="In Progress">In Progress</option>
-          <option value="On Hold">On Hold</option>
-          <option value="Completed">Completed</option>
-        </select>
-      </div>
-
-      <div className="form-field">
-        <label className="form-label" htmlFor="task-duration">
-          Estimated Duration (minutes)
-        </label>
-        <input
-          id="task-duration"
-          className="input"
-          type="number"
-          min="0"
-          step="5"
-          placeholder="e.g., 45"
-          value={form.estimatedDuration}
-          onChange={(e) => updateField('estimatedDuration', e.target.value)}
-        />
+        <div className="form-field">
+          <label className="form-label" htmlFor="task-status">
+            Status
+          </label>
+          <select
+            id="task-status"
+            className="select"
+            value={form.status}
+            onChange={(e) => updateField('status', e.target.value)}
+          >
+            <option value="Pending">Pending</option>
+            <option value="In Progress">In Progress</option>
+            <option value="On Hold">On Hold</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </div>
       </div>
 
       <div className="form-field">

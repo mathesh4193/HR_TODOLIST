@@ -54,7 +54,6 @@ export async function requestBrowserAndPushPermission() {
         pushSubscribed = true;
       }
     } catch {
-      // Browser notifications still work even if PushManager is unavailable on HTTP/local dev
       pushSubscribed = false;
     }
   }
@@ -62,18 +61,49 @@ export async function requestBrowserAndPushPermission() {
   return { permission, pushSubscribed };
 }
 
-export function showBrowserNotification(title, body, url = '/notifications') {
-  if (!('Notification' in window) || window.Notification.permission !== 'granted') {
-    return;
+/**
+ * Displays a native OS notification with sound + vibration on both mobile (via Service Worker)
+ * and desktop browsers. Android Chrome requires ServiceWorkerRegistration.showNotification.
+ */
+export async function showBrowserNotification(title, body, url = '/notifications', type = 'system') {
+  if (typeof window === 'undefined' || !('Notification' in window)) return;
+  if (window.Notification.permission !== 'granted') return;
+
+  const isUrgent =
+    type === 'reminder_due' || type === 'deadline_approaching' || type === 'task_overdue';
+
+  // Prefer Service Worker notification so mobile Chrome/PWA plays native OS sound & vibrates
+  if ('serviceWorker' in navigator) {
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      if (reg && typeof reg.showNotification === 'function') {
+        await reg.showNotification(title, {
+          body,
+          silent: false,
+          vibrate: isUrgent ? [200, 80, 200] : [120],
+          renotify: true,
+          tag: `suzaini-${type}-${Date.now()}`,
+          requireInteraction: isUrgent,
+          data: { url },
+        });
+        return;
+      }
+    } catch {
+      // Fall through to desktop Notification constructor
+    }
   }
+
   try {
-    const n = new window.Notification(title, { body });
+    const n = new window.Notification(title, {
+      body,
+      silent: false,
+    });
     n.onclick = () => {
       window.focus();
       if (url) window.location.href = url;
       n.close();
     };
   } catch {
-    // Fallback ignored when SW-only on mobile
+    // Ignore on browsers that only support SW notifications
   }
 }

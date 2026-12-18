@@ -11,9 +11,11 @@ import {
   CheckCircle2,
   Send,
   ShieldCheck,
+  Volume2,
 } from 'lucide-react';
 import { api } from '../services/api';
 import { useApp } from '../context/AppContext';
+import { playNotificationSound } from '../services/sound';
 import {
   getBrowserNotificationPermission,
   requestBrowserAndPushPermission,
@@ -119,6 +121,13 @@ export default function NotificationsPage() {
               <ShieldCheck size={15} /> Enable Browser Push
             </button>
           )}
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => playNotificationSound('reminder_due')}
+          >
+            <Volume2 size={14} /> Test Sound
+          </button>
           <button type="button" className="btn btn-secondary" onClick={handleSendTest}>
             <Send size={14} /> Send Test Alert
           </button>
@@ -181,6 +190,7 @@ export default function NotificationsPage() {
                 return (
                   <div
                     key={notif._id}
+                    className="notif-feed-card"
                     style={{
                       padding: '13px 14px',
                       borderRadius: 12,
@@ -189,10 +199,11 @@ export default function NotificationsPage() {
                       display: 'flex',
                       alignItems: 'flex-start',
                       justifyContent: 'space-between',
+                      flexWrap: 'wrap',
                       gap: 12,
                     }}
                   >
-                    <div style={{ display: 'flex', gap: 11, minWidth: 0 }}>
+                    <div style={{ display: 'flex', gap: 11, flex: '1 1 220px', minWidth: 0 }}>
                       <div style={{ marginTop: 2, flexShrink: 0 }}>
                         <Icon size={17} color={meta.color} />
                       </div>

@@ -3,7 +3,6 @@ import { useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   Calendar,
-  Clock,
   CheckCircle2,
   RotateCcw,
   Edit3,
@@ -18,13 +17,12 @@ import {
   PlayCircle,
   AlertTriangle,
 } from 'lucide-react';
-import { api } from '../services/api';
+import { api, API_BASE } from '../services/api';
 import { useApp } from '../context/AppContext';
 import ConfirmModal from '../components/ConfirmModal';
 import {
   formatDate,
   formatDateTime,
-  formatDuration,
   formatFileSize,
   statusClassName,
 } from '../utils/formatters';
@@ -241,6 +239,7 @@ export default function TaskDetailPage() {
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
+                      flexWrap: 'wrap',
                       gap: 10,
                       padding: '10px 12px',
                       borderRadius: 10,
@@ -258,7 +257,7 @@ export default function TaskDetailPage() {
                     </div>
                     <div style={{ display: 'flex', gap: 6 }}>
                       <a
-                        href={att.url}
+                        href={`${API_BASE}${att.url}`}
                         target="_blank"
                         rel="noreferrer"
                         className="btn btn-secondary btn-sm"
@@ -343,13 +342,6 @@ export default function TaskDetailPage() {
                 <span style={{ color: 'var(--muted-text)' }}>Due Date</span>
                 <span style={{ fontWeight: 600, color: task.isOverdue ? '#FCA5A5' : 'var(--white)' }}>
                   {task.dueDate ? formatDate(task.dueDate, settings.dateFormat) : 'No deadline'}
-                </span>
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
-                <span style={{ color: 'var(--muted-text)' }}>Estimated Duration</span>
-                <span style={{ fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                  <Clock size={13} color="#8499EB" /> {formatDuration(task.estimatedDuration)}
                 </span>
               </div>
 

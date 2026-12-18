@@ -402,7 +402,7 @@ export default function SettingsPage() {
               </p>
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <button type="button" className="btn btn-secondary btn-sm" onClick={playNotificationSound}>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => playNotificationSound('reminder_due')}>
                 <Volume2 size={14} /> Preview Sound
               </button>
               <button type="button" className="btn btn-secondary btn-sm" onClick={handleRequestBrowserPush}>
@@ -411,7 +411,7 @@ export default function SettingsPage() {
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 14 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: 14 }}>
             {[
               { key: 'enabled', title: 'Master Notifications', desc: 'Generate real-time notifications for task events' },
               { key: 'soundEnabled', title: 'Notification Sound', desc: 'Play subtle chime on incoming alerts' },
@@ -512,7 +512,7 @@ export default function SettingsPage() {
           </button>
         </form>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 10 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 250px), 1fr))', gap: 10 }}>
           {categories.map((cat) => {
             const isEditing = editingCatId === cat._id;
             return (
@@ -654,7 +654,7 @@ export default function SettingsPage() {
 
               <select
                 className="select"
-                style={{ width: 210 }}
+                style={{ flex: '1 1 200px' }}
                 value={importMode}
                 onChange={(e) => setImportMode(e.target.value)}
               >

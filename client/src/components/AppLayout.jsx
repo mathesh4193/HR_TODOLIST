@@ -285,7 +285,7 @@ export default function AppLayout({ children }) {
 
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn btn-primary topbar-quick-add"
               onClick={() => openTaskModal(null)}
             >
               <Plus size={16} />

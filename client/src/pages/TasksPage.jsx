@@ -8,7 +8,6 @@ import {
   Edit3,
   Trash2,
   Calendar,
-  Clock,
   Bell,
   Paperclip,
   RotateCcw,
@@ -20,7 +19,7 @@ import {
 import { api } from '../services/api';
 import { useApp } from '../context/AppContext';
 import ConfirmModal from '../components/ConfirmModal';
-import { formatDate, formatDuration, statusClassName } from '../utils/formatters';
+import { formatDate, statusClassName } from '../utils/formatters';
 
 const VIEW_CONFIG = {
   all: { title: 'All Tasks', subtitle: 'Every task in your personal workspace with full search and filters' },
@@ -460,13 +459,6 @@ export default function TasksPage({ view = 'all' }) {
                       >
                         <Calendar size={12} />
                         Due {formatDate(task.dueDate, settings.dateFormat)}
-                      </span>
-                    )}
-
-                    {task.estimatedDuration > 0 && (
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                        <Clock size={12} />
-                        {formatDuration(task.estimatedDuration)}
                       </span>
                     )}
 

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bell, Check, CheckCheck, ExternalLink, Trash2, Clock, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { Bell, Check, CheckCheck, ExternalLink, Trash2, Clock, AlertCircle, CheckCircle2, Volume2, VolumeX } from 'lucide-react';
 import { api } from '../services/api';
 import { useApp } from '../context/AppContext';
 import { formatDateTime } from '../utils/formatters';
@@ -21,7 +21,8 @@ function getNotificationIcon(type) {
 }
 
 export default function NotificationBell() {
-  const { notifications, unreadCount, refreshNotifications, settings } = useApp();
+  const { notifications, unreadCount, refreshNotifications, settings, toggleNotificationSound } = useApp();
+  const soundEnabled = settings?.notifications?.soundEnabled !== false;
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef(null);
   const navigate = useNavigate();
@@ -94,7 +95,16 @@ export default function NotificationBell() {
                 {unreadCount} unread
               </div>
             </div>
-            <div style={{ display: 'flex', gap: 6 }}>
+            <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={toggleNotificationSound}
+                title={soundEnabled ? 'Mute notification sound' : 'Enable notification sound'}
+                style={{ color: soundEnabled ? '#8499EB' : 'var(--muted-text)' }}
+              >
+                {soundEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
+              </button>
               {unreadCount > 0 && (
                 <button
                   type="button"

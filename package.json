@@ -1,0 +1,13 @@
+{
+  "name": "suzaini-personal-work-manager",
+  "version": "1.0.0",
+  "description": "Premium Personal To-Do List and Work Management Web Application",
+  "private": true,
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "start": "npm --prefix server start"
+  }
+}
